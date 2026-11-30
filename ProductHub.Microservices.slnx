@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/ProductHub.Auth.Api/ProductHub.Auth.Api.csproj" />
     <Project Path="src/ProductHub.Catalog.Api/ProductHub.Catalog.Api.csproj" />
   </Folder>
 </Solution>

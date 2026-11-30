@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using ProductHub.Catalog.Api.DTOs;
 using ProductHub.Catalog.Api.Services;
 using System.Collections.Generic;
@@ -8,6 +9,7 @@ namespace ProductHub.Catalog.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class CategoriesController(ICategoryService service) : ControllerBase
 {
     [HttpGet]

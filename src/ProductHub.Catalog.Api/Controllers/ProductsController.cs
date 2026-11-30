@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using ProductHub.Catalog.Api.DTOs;
 using ProductHub.Catalog.Api.Services;
 using System.Collections.Generic;
@@ -8,6 +9,7 @@ namespace ProductHub.Catalog.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class ProductsController(IProductService service) : ControllerBase
 {
     [HttpGet]
@@ -19,6 +21,7 @@ public class ProductsController(IProductService service) : ControllerBase
         Ok(await service.GetByIdAsync(id));
 
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<ProductDto>> Create(ProductSaveDto dto)
     {
         var created = await service.CreateAsync(dto);
@@ -26,6 +29,7 @@ public class ProductsController(IProductService service) : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Update(int id, ProductSaveDto dto)
     {
         await service.UpdateAsync(id, dto);
@@ -33,6 +37,7 @@ public class ProductsController(IProductService service) : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
         await service.DeleteAsync(id);
