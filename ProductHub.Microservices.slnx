@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ProductHub.Catalog.Api/ProductHub.Catalog.Api.csproj" />
+  </Folder>
+</Solution>
