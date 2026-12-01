@@ -6,7 +6,7 @@ services:
     restart: unless-stopped
     environment:
       ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: ${SA_PASSWORD}
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD:?SA_PASSWORD is not set in .env}
     ports:
       - "14333:1433"
     volumes:
@@ -17,6 +17,54 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
+
+  auth-api:
+    build:
+      context: ./src/ProductHub.Auth.Api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+      ConnectionStrings__AuthDb: "Server=sqlserver,1433;Database=AuthDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;"
+      Jwt__Key: ${JWT_KEY:?JWT_KEY is not set in .env}
+      Seed__AdminPassword: ${SEED_ADMIN_PASSWORD:?SEED_ADMIN_PASSWORD is not set in .env}
+      Seed__UserPassword: ${SEED_USER_PASSWORD:?SEED_USER_PASSWORD is not set in .env}
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+  catalog-api:
+    build:
+      context: ./src/ProductHub.Catalog.Api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+      ConnectionStrings__CatalogDb: "Server=sqlserver,1433;Database=CatalogDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;"
+      Jwt__Key: ${JWT_KEY:?JWT_KEY is not set in .env}
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+  gateway:
+    build:
+      context: ./src/ProductHub.Gateway
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+    ports:
+      - "5100:8080"
+    depends_on:
+      - auth-api
+      - catalog-api
+
+  client:
+    image: ${DOCKER_USER:?DOCKER_USER is not set in .env}/producthub-client:${TAG:-1.0}
+    restart: unless-stopped
+    environment:
+      API_UPSTREAM: http://gateway:8080
+    ports:
+      - "8080:80"
+    depends_on:
+      - gateway
 
 volumes:
   sqldata:
