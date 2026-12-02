@@ -3,5 +3,6 @@
     <Project Path="src/ProductHub.Auth.Api/ProductHub.Auth.Api.csproj" />
     <Project Path="src/ProductHub.Catalog.Api/ProductHub.Catalog.Api.csproj" />
     <Project Path="src/ProductHub.Gateway/ProductHub.Gateway.csproj" />
+    <Project Path="src/ProductHub.Orders.Api/ProductHub.Orders.Api.csproj" />
   </Folder>
 </Solution>
