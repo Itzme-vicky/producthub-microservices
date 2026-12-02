@@ -1,0 +1,77 @@
+@host = http://localhost:5100
+
+### Health of the gateway
+GET {{host}}/health/live
+
+### Login as admin
+# @name loginAdmin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "Admin@123"
+}
+
+### Login as user
+# @name loginUser
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "user",
+  "password": "User@123"
+}
+
+### Products without a token (expect 401)
+GET {{host}}/api/products
+
+### Products as admin (expect 200)
+GET {{host}}/api/products
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+### Categories as user (expect 200)
+GET {{host}}/api/categories
+Authorization: Bearer {{loginUser.response.body.$.token}}
+
+### Create a product as user (expect 403)
+POST {{host}}/api/products
+Authorization: Bearer {{loginUser.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "name": "Webcam",
+  "description": "1080p webcam",
+  "price": 1500,
+  "stock": 20,
+  "categoryId": 2
+}
+
+### Create a product as admin (expect 201)
+POST {{host}}/api/products
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "name": "Webcam",
+  "description": "1080p webcam",
+  "price": 1500,
+  "stock": 20,
+  "categoryId": 2
+}
+
+### Duplicate name (expect 409)
+POST {{host}}/api/products
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "name": "Webcam",
+  "description": "1080p webcam",
+  "price": 1500,
+  "stock": 20,
+  "categoryId": 2
+}
+
+### Unknown route (expect 404 from the gateway)
+GET {{host}}/api/orders
