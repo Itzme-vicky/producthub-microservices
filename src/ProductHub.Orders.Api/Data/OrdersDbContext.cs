@@ -1,5 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Diagnostics.Latency;
 using ProductHub.Orders.Api.Entities;
+using System.Reflection.PortableExecutable;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace ProductHub.Orders.Api.Data;
 
@@ -29,3 +32,8 @@ public class OrdersDbContext(DbContextOptions<OrdersDbContext> options) : DbCont
         });
     }
 }
+
+
+
+
+

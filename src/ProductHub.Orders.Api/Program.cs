@@ -10,6 +10,7 @@ using ProductHub.Orders.Api.Options;
 using ProductHub.Orders.Api.Repositories;
 using ProductHub.Orders.Api.Services;
 using ProductHub.Orders.Api.Clients;
+using Polly;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -76,9 +77,23 @@ builder.Services
     {
         client.BaseAddress = new Uri(builder.Configuration["Services:Catalog:BaseUrl"]
             ?? throw new InvalidOperationException("Services:Catalog:BaseUrl is not configured."));
-        client.Timeout = TimeSpan.FromSeconds(5);
     })
-    .AddHttpMessageHandler<BearerTokenForwardingHandler>();
+    .AddHttpMessageHandler<BearerTokenForwardingHandler>()
+    .AddStandardResilienceHandler(options =>
+    {
+        options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(2);
+        options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(10);
+
+        options.Retry.MaxRetryAttempts = 2;
+        options.Retry.Delay = TimeSpan.FromMilliseconds(300);
+        options.Retry.BackoffType = DelayBackoffType.Exponential;
+        options.Retry.UseJitter = true;
+
+        options.CircuitBreaker.FailureRatio = 0.5;
+        options.CircuitBreaker.MinimumThroughput = 4;
+        options.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(20);
+        options.CircuitBreaker.BreakDuration = TimeSpan.FromSeconds(15);
+    });
 
 var app = builder.Build();
 

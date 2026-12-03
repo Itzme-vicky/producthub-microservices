@@ -1,5 +1,8 @@
-﻿using System.Net;
+﻿using Microsoft.Extensions.Diagnostics.Latency;
+using Polly;
 using ProductHub.Orders.Api.Exceptions;
+using System.Net;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace ProductHub.Orders.Api.Clients;
 
@@ -30,6 +33,12 @@ public class CatalogClient(HttpClient http, ILogger<CatalogClient> logger) : ICa
             logger.LogError(ex, "Could not reach the catalog service");
             throw new ServiceUnavailableException(Unavailable);
         }
+        catch (ExecutionRejectedException ex)
+        {
+            // A timeout, an open circuit, or a rejected call
+            logger.LogWarning("Catalog call rejected: {Reason}", ex.GetType().Name);
+            throw new ServiceUnavailableException(Unavailable);
+        }
         catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
             logger.LogError("The catalog service did not answer in time");
@@ -37,3 +46,5 @@ public class CatalogClient(HttpClient http, ILogger<CatalogClient> logger) : ICa
         }
     }
 }
+
+
