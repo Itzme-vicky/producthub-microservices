@@ -25,4 +25,14 @@ public class OrdersController(IOrderService service) : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<ActionResult<OrderDto>> GetById(int id) =>
         Ok(await service.GetByIdAsync(id, CurrentUserId, IsAdmin));
+
+    [HttpPost]
+    public async Task<ActionResult<OrderDto>> Create(
+        CreateOrderRequestDto request, CancellationToken cancellationToken)
+    {
+        var created = await service.CreateAsync(
+            CurrentUserId, User.Identity?.Name ?? "unknown", request, cancellationToken);
+
+        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+    }
 }

@@ -13,3 +13,5 @@ public class BadRequestException(string message)
 
 public class UnauthorizedException(string message)
     : AppException(message, StatusCodes.Status401Unauthorized);
+public class ServiceUnavailableException(string message)
+    : AppException(message, StatusCodes.Status503ServiceUnavailable);

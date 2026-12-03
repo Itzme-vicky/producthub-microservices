@@ -9,6 +9,7 @@ using ProductHub.Orders.Api.Middleware;
 using ProductHub.Orders.Api.Options;
 using ProductHub.Orders.Api.Repositories;
 using ProductHub.Orders.Api.Services;
+using ProductHub.Orders.Api.Clients;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -66,6 +67,18 @@ builder.Services.AddSwaggerGen(options =>
         [new OpenApiSecuritySchemeReference("Bearer", document)] = []
     });
 });
+
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddTransient<BearerTokenForwardingHandler>();
+builder.Services
+    .AddHttpClient<ICatalogClient, CatalogClient>(client =>
+    {
+        client.BaseAddress = new Uri(builder.Configuration["Services:Catalog:BaseUrl"]
+            ?? throw new InvalidOperationException("Services:Catalog:BaseUrl is not configured."));
+        client.Timeout = TimeSpan.FromSeconds(5);
+    })
+    .AddHttpMessageHandler<BearerTokenForwardingHandler>();
 
 var app = builder.Build();
 
